@@ -2254,8 +2254,8 @@ async function debugLogSave() {
         }
         const now = new Date();
         const pad = (n) => String(n).padStart(2, '0');
-        const head = `OpenDMR debug log, read ${now.toISOString()}, firmware ${radio ? `${radio.git} ${radio.build}` : '?'}, ` +
-            `CPS ${VERSION}\n`;
+        const firmware = radio ? (radio.git + ' ' + radio.build) : '?';
+        const head = `OpenDMR debug log, read ${now.toISOString()}, firmware ${firmware}, CPS ${VERSION}\n`;
         const name = `${codeplug.general.callsign || 'radio'}-debuglog-${now.getFullYear()}${pad(now.getMonth() + 1)}` +
             `${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}.txt`;
         const a = el('a', {href: URL.createObjectURL(new Blob([head, text], {type: 'text/plain'})), download: name});
