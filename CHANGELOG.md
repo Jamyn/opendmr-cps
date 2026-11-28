@@ -20,6 +20,16 @@
   源码：各页面重复的部分改成共用：`download()`（码表、CSV、短信、卫星、主题、接收日志和调试日志）在点击后稍等再释放文件的 URL，
   有的浏览器需要这样；`pickFiles()` 用于选文件；`localText()` 用于电台菜单和主题自带的多语言文字，新加的语言在那里显示英文。
   主题页：内置主题显示西班牙语名称。
+- Русский interface ([#32](https://github.com/va3bpf/opendmr-cps/pull/32), mvisions): `js/lang/ru.js`; the texts it
+  does not have yet (the debug log) show in English. `tools/web/tests/test-i18n.mjs` checks every language file
+  against `en.js`: no unknown key, the same placeholders.
+  俄语界面（[#32](https://github.com/va3bpf/opendmr-cps/pull/32)，mvisions）：`js/lang/ru.js`；还没翻译的文字（调试日志）显示英文。
+  `tools/web/tests/test-i18n.mjs` 对照 `en.js` 检查每个语言文件：没有多余的 key，占位符一致。
+- Toolbar: two rows whenever one does not fit, measured, not from 900 px down: the width depends on the language (at
+  1080 - 1366 px Connect / Read / Write and the language menu were cut off even in English). Sidebar: a longer page
+  name takes two lines, and the sidebar scrolls when the window is low.
+  工具栏：一行放不下时就分两行（按实际宽度判断，不再固定在 900 px 以下）：需要的宽度随语言变化（1080 - 1366 px 时连英文界面的
+  连接 / 读取 / 写入和语言菜单也会被挤出去）。侧边栏：较长的页面名称分两行显示；窗口较矮时侧边栏可滚动。
 
 ## 0.13.1 (2026-11-28)
 

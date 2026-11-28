@@ -3,7 +3,7 @@
 
 import {Codeplug} from '../codeplug/codeplug.js';
 import {t} from '../i18n.js';
-import {$, el, status} from './dom.js';
+import {$, el, fitTopbar, status} from './dom.js';
 
 export const app = {
     codeplug: new Codeplug(),
@@ -77,6 +77,7 @@ export function setConnected(on) {
     $('btnRead').disabled = !online();
     $('btnWrite').disabled = !online();
     $('linkDot').classList.toggle('on', on);
+    fitTopbar(); // Disconnect is longer than Connect
     if (!on) {
         app.radio = null;
         app.rxLog = null;

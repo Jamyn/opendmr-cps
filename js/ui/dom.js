@@ -60,6 +60,14 @@ export function progress(done, total) {
     $('progressBar').style.width = (total ? (100 * done / total) : 0) + '%';
 }
 
+// The top bar in two rows when one does not fit: the width its texts need depends on the language (css .two-rows).
+// Called when the window, the language or a button's text changes
+export function fitTopbar() {
+    const bar = document.querySelector('.topbar');
+    bar.classList.remove('two-rows');
+    bar.classList.toggle('two-rows', bar.scrollWidth > bar.clientWidth + 1);
+}
+
 // A file for the user to keep: its name, the Blob parts, their type. The URL is let go a moment after: some browsers
 // read it after click() returns
 export function download(name, parts, type = 'application/octet-stream') {

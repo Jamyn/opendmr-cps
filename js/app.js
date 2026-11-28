@@ -6,7 +6,7 @@ import {applyTexts, language, languages, setLanguage, t} from './i18n.js';
 import {applyIcons} from './icons.js';
 import {RadioLink} from './radio/link.js';
 import {VERSION} from './version.js';
-import {$, el, pageHead, progress, status, toast} from './ui/dom.js';
+import {$, el, fitTopbar, pageHead, progress, status, toast} from './ui/dom.js';
 import {exportCsv, importCsv, openFile, saveFile} from './ui/files.js';
 import {viewAprs} from './ui/pages/aprs.js';
 import {viewChannels, viewVfo} from './ui/pages/channels.js';
@@ -115,8 +115,11 @@ function init() {
         setLanguage(selLang.value);
         applyTexts();
         speedTitle();
+        fitTopbar();
         render();
     });
+    window.addEventListener('resize', fitTopbar);
+    fitTopbar();
     render();
 }
 
