@@ -2,7 +2,7 @@
 
 import {POWER_LEVELS} from '../../codeplug/codeplug.js';
 import {GROUPS} from '../../codeplug/settings.js';
-import {language, t} from '../../i18n.js';
+import {localText, t} from '../../i18n.js';
 import {button, el, intRange, pageHead, select, toast, valueInput} from '../dom.js';
 import {languageChoices} from './languages.js';
 import {app, render} from '../state.js';
@@ -13,20 +13,13 @@ let settingsGroup = GROUPS[0].key; // the group the Radio settings page shows
 
 export function viewRadioSettings(main) {
     const s = app.codeplug.settings;
-    const l = language();
-    const label = (x) => {
-        if (!Array.isArray(x)) return x;
-        if (l === 'zh') return x[1];
-        if (l === 'es') return x[2] ?? x[0];
-        return x[0];
-    };
-    const groupName = (g) => (l === 'zh' ? g.zh : (l === 'es' ? (g.es ?? g.en) : g.en));
+    const label = (x) => (Array.isArray(x) ? localText({en: x[0], zh: x[1], es: x[2]}) : x); // [en, zh, es]
     // one group at a time, chosen in the page head
     const seg = el('span', {class: 'sms-seg'},
         ...GROUPS.map((g) => el('button', {class: settingsGroup === g.key ? 'on' : '', onclick: () => {
             settingsGroup = g.key;
             render();
-        }}, groupName(g))));
+        }}, localText(g))));
     main.append(pageHead(t('radioSettings'), s.valid ? seg : null));
     if (!s.valid) {
         main.append(el('div', {class: 'card empty'}, t('settingsInvalid')));
@@ -41,7 +34,7 @@ export function viewRadioSettings(main) {
             return select(languageChoices(value), value, (v) => change(item, v));
         }
         if (item.c) {
-            return select(item.c.map(([v, en, cn, es]) => [v, l === 'zh' ? cn : (l === 'es' ? (es ?? en) : en)]), value, (v) => change(item, +v));
+            return select(item.c.map(([v, en, zh, es]) => [v, localText({en, zh, es})]), value, (v) => change(item, +v));
         }
         if (item.input || !item.f) {
             const [lo, hi] = item.n;
@@ -84,7 +77,7 @@ export function viewRadioSettings(main) {
         const rows = el('div', {class: 'set-rows'});
         for (const item of g.items) {
             const box = el('div', {class: 'set-control'});
-            const row = el('div', {class: 'set-row'}, el('label', {}, l === 'zh' ? item.zh : (l === 'es' ? (item.es ?? item.en) : item.en)), box);
+            const row = el('div', {class: 'set-row'}, el('label', {}, localText(item)), box);
             controls.push({item, row, box});
             rows.append(row);
         }

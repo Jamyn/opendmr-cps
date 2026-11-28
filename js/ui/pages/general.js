@@ -3,7 +3,7 @@
 import * as BOOT from '../../codeplug/boot_image.js';
 import {t} from '../../i18n.js';
 import {VERSION} from '../../version.js';
-import {button, check, el, field, intRange, nameInput, pageHead, select, toast, valueInput} from '../dom.js';
+import {button, check, el, field, intRange, nameInput, pageHead, pickFiles, select, toast, valueInput} from '../dom.js';
 import {app, buildTime, firmwareRelease} from '../state.js';
 
 /* ---- general ---- */
@@ -16,7 +16,6 @@ function bootImageCard() {
     const canvas = el('canvas', {class: 'theme-screen', width: BOOT.BOOT_WIDTH, height: BOOT.BOOT_HEIGHT,
         style: 'width:180px;height:240px;border-radius:8px;border:1px solid var(--border);display:block;margin:8px 0'});
     const tag = el('span', {class: 'tag', style: 'margin-left:8px'});
-    const fileInput = el('input', {type: 'file', accept: 'image/*', hidden: true});
     const presetBtn = button(t('bootImagePresetLogo'), null, () => {
         bootSourceImage = null;
         app.codeplug.bootImage = BOOT.buildDefaultBlock();
@@ -61,12 +60,7 @@ function bootImageCard() {
         resetBtn.disabled = !app.codeplug.bootImage;
     }
 
-    fileInput.addEventListener('change', () => {
-        const file = fileInput.files[0];
-        fileInput.value = '';
-        if (!file) {
-            return;
-        }
+    function chooseImage([file]) {
         const url = URL.createObjectURL(file);
         const img = new Image();
         img.onload = () => {
@@ -80,7 +74,7 @@ function bootImageCard() {
             toast(t('bootImageBad'));
         };
         img.src = url;
-    });
+    }
 
     const fitSelect = select([['cover', t('bootImageCover')], ['contain', t('bootImageContain')]], bootFitMode, (v) => {
         bootFitMode = v;
@@ -101,10 +95,9 @@ function bootImageCard() {
             field(t('bootImageFit'), fitSelect),
             ditherCheck),
         el('div', {class: 'id-sources', style: 'margin-top:8px'},
-            button(t('bootImageChoose'), 'open', () => fileInput.click(), 'primary'),
+            button(t('bootImageChoose'), 'open', () => pickFiles({accept: 'image/*'}, chooseImage), 'primary'),
             presetBtn,
-            resetBtn,
-            fileInput));
+            resetBtn));
 }
 
 export function viewGeneral(main) {

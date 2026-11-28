@@ -1,9 +1,9 @@
 // The themes page: the radio's colours
 
 import * as TH from '../../codeplug/themes.js';
-import {language, t} from '../../i18n.js';
+import {localText, t} from '../../i18n.js';
 import {SCREEN_HEIGHT, SCREEN_WIDTH, SCREENS} from '../screens.js';
-import {button, check, el, field, iconButton, pageHead, select, toast} from '../dom.js';
+import {button, check, download, el, field, iconButton, pageHead, pickFiles, select, toast} from '../dom.js';
 import {app, render} from '../state.js';
 
 /* ---- themes: the radio's colours ---- */
@@ -43,13 +43,14 @@ async function drawScreen(canvas, colours, dark) {
 const hexColour = (c) => '#' + c.toString(16).padStart(6, '0').toUpperCase();
 
 export function viewThemes(main) {
-    const zh = language() === 'zh';
+    const builtinName = (b) => localText({en: b.name[0], zh: b.name[1], es: b.name[2]});
+    const roleText = (pair) => localText({zh: pair[0], en: pair[1]});
     const th = app.codeplug.themes;
     const changed = () => {
         app.codeplug.themesDirty = true;
     };
     const themeName = (pick) => (pick.user !== undefined ?
-        (th.user.find((u) => u.id === pick.user)?.name || '—') : TH.BUILTIN[pick.builtin].name[zh ? 1 : 0]);
+        (th.user.find((u) => u.id === pick.user)?.name || '—') : builtinName(TH.BUILTIN[pick.builtin]));
     const current = () => {
         if (themePick.user !== undefined) {
             const u = th.user.find((x) => x.id === themePick.user);
@@ -98,7 +99,7 @@ export function viewThemes(main) {
         opts.tag ? el('span', {class: 'tag'}, opts.tag) : null);
         list.replaceChildren(
             el('div', {class: 'group-title'}, t('themesBuiltin')),
-            ...TH.BUILTIN.map((b, id) => row({builtin: id}, b.name[zh ? 1 : 0], TH.builtinColours(th, id), {
+            ...TH.BUILTIN.map((b, id) => row({builtin: id}, builtinName(b), TH.builtinColours(th, id), {
                 hidden: th.builtin[id].hidden,
                 tag: th.builtin[id].hidden ? t('themeHiddenTag') : (th.builtin[id].colours ? t('themeChangedTag') : null),
             })),
@@ -129,7 +130,7 @@ export function viewThemes(main) {
             const low = TH.lowContrast(current().colours);
             warnings.replaceChildren(...(low.length ? [el('div', {class: 'muted small'}, t('themeLowContrast')),
                 ...low.map((w) => el('div', {class: 'warn-text small'},
-                    `${TH.ROLES[w.a].name[zh ? 0 : 1]} / ${TH.ROLES[w.b].name[zh ? 0 : 1]}: ${w.ratio.toFixed(1)} : 1` +
+                    `${roleText(TH.ROLES[w.a].name)} / ${roleText(TH.ROLES[w.b].name)}: ${w.ratio.toFixed(1)} : 1` +
                     ` (${t('themeAtLeast')} ${w.min})`))] : [el('div', {class: 'muted small'}, t('themeContrastOk'))]));
         }
         const rows = TH.ROLES.map((role, i) => {
@@ -152,8 +153,8 @@ export function viewThemes(main) {
                 set(parseInt(m[1], 16));
             });
             return el('div', {class: 'theme-role'}, picker, hex,
-                el('div', {class: 'theme-role-text'}, el('div', {}, role.name[zh ? 0 : 1]),
-                    el('div', {class: 'muted small'}, role.use[zh ? 0 : 1])));
+                el('div', {class: 'theme-role-text'}, el('div', {}, roleText(role.name)),
+                    el('div', {class: 'muted small'}, roleText(role.use))));
         });
         const head = c.user ? [
             field(t('name'), (() => {
@@ -213,11 +214,8 @@ export function viewThemes(main) {
     // A theme to share (#117): a JSON file of its name, kind and colours
     function exportTheme(c) {
         const name = themeName(c.pick);
-        const blob = new Blob([TH.themeToJson(name, c.dark, c.colours)], {type: 'application/json'});
-        const a = el('a', {href: URL.createObjectURL(blob),
-            download: (name.replace(/[\\/:*?"<>|]+/g, '_').trim() || 'theme') + '.opendmr-theme.json'});
-        a.click();
-        URL.revokeObjectURL(a.href);
+        download((name.replace(/[\\/:*?"<>|]+/g, '_').trim() || 'theme') + '.opendmr-theme.json',
+            [TH.themeToJson(name, c.dark, c.colours)], 'application/json');
     }
 
     // Shared themes' files: each one of my themes (while there is room)
@@ -276,15 +274,8 @@ export function viewThemes(main) {
                 changed();
                 render();
             }, 'ghost'),
-            button(t('themesImport'), 'open', () => {
-                const input = el('input', {type: 'file', accept: '.json,application/json', multiple: true});
-                input.addEventListener('change', () => {
-                    if (input.files.length) {
-                        importThemes([...input.files]);
-                    }
-                });
-                input.click();
-            }, 'ghost'),
+            button(t('themesImport'), 'open', () => pickFiles({accept: '.json,application/json', multiple: true}, importThemes),
+                'ghost'),
             button(t('themeExport'), 'save', () => exportTheme(current()), 'ghost'),
             button(t('themeNew'), 'plus', () => addUser(null), 'primary')),
         el('p', {class: 'muted', style: 'margin:0 0 10px'}, t('themesIntro')),

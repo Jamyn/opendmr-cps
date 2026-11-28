@@ -4,7 +4,7 @@ import * as LG from '../../codeplug/languages.js';
 import * as ODDB from '../../codeplug/oddb.js';
 import {t} from '../../i18n.js';
 import {icon} from '../../icons.js';
-import {$, button, check, el, iconButton, pageHead, progress, status, toast} from '../dom.js';
+import {$, button, check, el, iconButton, pageHead, pickFiles, progress, status, toast} from '../dom.js';
 import {app, online, render, setConnected} from '../state.js';
 
 /* ---- the radio's interface languages and fonts (OpenDMR docs/i18n.md) ---- */
@@ -248,11 +248,6 @@ export function viewLanguages(main) {
     if (online() && !app.radioLangs && !langBusy) {
         refreshRadioLangs();
     }
-    const folderInput = el('input', {type: 'file', webkitdirectory: true, hidden: true});
-    const filesInput = el('input', {type: 'file', accept: '.json,.bin', multiple: true, hidden: true});
-    for (const input of [folderInput, filesInput]) {
-        input.addEventListener('change', () => pickLangFiles(input.files));
-    }
     const fontState = (name) => {
         if (!name) {
             return t('langNoFontNeeded');
@@ -301,9 +296,9 @@ export function viewLanguages(main) {
                 el('p', {class: 'muted'}, langSet.languages.length ? t('langIntro') : t('langNoFiles')),
                 rows.length ? el('div', {class: 'lang-list'}, rows) : null,
                 el('div', {class: 'id-sources'},
-                    button(t('langPickFolder'), 'open', () => folderInput.click()),
-                    button(t('langPickFiles'), 'open', () => filesInput.click(), 'ghost'),
-                    folderInput, filesInput),
+                    button(t('langPickFolder'), 'open', () => pickFiles({folder: true}, pickLangFiles)),
+                    button(t('langPickFiles'), 'open', () => pickFiles({accept: '.json,.bin', multiple: true}, pickLangFiles),
+                        'ghost')),
                 el('div', {class: 'id-write'},
                     el('button', {class: 'primary', disabled: !online() || langBusy ||
                         !langSet.languages.some((l) => l.ticked && !l.errors.length) || app.radioLangs?.old,

@@ -5,9 +5,9 @@ import * as CSV from '../codeplug/csv.js';
 import * as L from '../codeplug/layout.js';
 import {isZip, makeZip, readZip} from '../codeplug/zip.js';
 import {t} from '../i18n.js';
-import {dialog, el, toast} from './dom.js';
+import {dialog, download, el, toast} from './dom.js';
 import {storeCodeplug} from './radio.js';
-import {app, render} from './state.js';
+import {app, fileStem, render} from './state.js';
 
 const FILE_MAGIC = 'OPENDMR-CPS 1\n'; // our codeplug file: this line, then the window image (layout.js IMAGE_SIZE)
 
@@ -17,11 +17,7 @@ export function saveFile() {
     if (!storeCodeplug()) {
         return;
     }
-    const head = new TextEncoder().encode(FILE_MAGIC);
-    const blob = new Blob([head, app.codeplug.img], {type: 'application/octet-stream'});
-    const a = el('a', {href: URL.createObjectURL(blob), download: (app.codeplug.general.callsign || 'codeplug') + '.opendmr'});
-    a.click();
-    URL.revokeObjectURL(a.href);
+    download(fileStem('codeplug') + '.opendmr', [new TextEncoder().encode(FILE_MAGIC), app.codeplug.img]);
 }
 
 export async function openFile(file) {
@@ -43,10 +39,8 @@ export function exportCsv() {
         return;
     }
     const enc = new TextEncoder();
-    const blob = makeZip(CSV.exportCsv(app.codeplug).map((f) => ({name: f.name, data: enc.encode(f.text)})));
-    const a = el('a', {href: URL.createObjectURL(blob), download: (app.codeplug.general.callsign || 'codeplug') + '-csv.zip'});
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const zip = makeZip(CSV.exportCsv(app.codeplug).map((f) => ({name: f.name, data: enc.encode(f.text)})));
+    download(fileStem('codeplug') + '-csv.zip', [zip], zip.type);
 }
 
 export async function importCsv(fileList) {

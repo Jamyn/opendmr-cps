@@ -4,7 +4,7 @@ import * as DMR from '../../codeplug/dmrids.js';
 import * as ODDB from '../../codeplug/oddb.js';
 import {t} from '../../i18n.js';
 import {icon} from '../../icons.js';
-import {$, button, el, field, pageHead, progress, status, toast} from '../dom.js';
+import {$, button, el, field, pageHead, pickFiles, progress, status, toast} from '../dom.js';
 import {app, online, render, setConnected} from '../state.js';
 
 /* ---- the DMR ID database (not in the codeplug: written to the radio on its own) ---- */
@@ -182,12 +182,6 @@ export function viewDmrIds(main) {
     const old = dmrIdPlan();
     const plan = oddbPlan();
     const db = plan?.db;
-    const fileInput = el('input', {type: 'file', accept: '.csv,text/csv', hidden: true});
-    fileInput.addEventListener('change', () => {
-        if (fileInput.files[0]) {
-            loadDmrIds(fileInput.files[0]);
-        }
-    });
     // as the radio shows a caller: the callsign, the name, the city and state, the country
     const shown = (r) => [r[1], r[2], [r[3], r[4]].filter((s) => s).join(', '), r[5]].filter((s) => s).join(' · ');
     const rows = plan?.rows ?? [];
@@ -206,8 +200,8 @@ export function viewDmrIds(main) {
                 el('p', {class: 'muted'}, t('idIntro')),
                 el('div', {class: 'id-sources'},
                     button(t('idDownload'), 'download', () => window.open(DMR.RADIOID_CSV, '_blank', 'noopener')),
-                    button(t('idOpenCsv'), 'open', () => fileInput.click(), 'primary'),
-                    fileInput),
+                    button(t('idOpenCsv'), 'open', () => pickFiles({accept: '.csv,text/csv'}, ([file]) => loadDmrIds(file)),
+                        'primary')),
                 el('p', {class: 'id-loaded'}, dmrDb ? `${dmrDb.entries.length} ${t('idEntries')} · ${dmrDb.source}`
                     : t('idNone'))),
             el('div', {class: 'card form-card'},

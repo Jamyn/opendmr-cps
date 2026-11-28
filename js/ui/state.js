@@ -18,6 +18,11 @@ export const app = {
     tleCatalog: null,
 };
 
+// The start of a file name: the codeplug's callsign, else the given word
+export function fileStem(fallback) {
+    return app.codeplug.general.callsign || fallback;
+}
+
 // render() and counts() are app.js's: the pages call them from here
 const hooks = {render: () => {}, counts: () => {}};
 

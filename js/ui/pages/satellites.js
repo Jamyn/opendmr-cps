@@ -3,7 +3,7 @@
 import * as SAT from '../../codeplug/satellites.js';
 import {t} from '../../i18n.js';
 import {icon} from '../../icons.js';
-import {$, button, el, field, mhz, pageHead, select, status, toast, valueInput} from '../dom.js';
+import {$, button, download, el, field, mhz, pageHead, pickFiles, select, status, toast, valueInput} from '../dom.js';
 import {app} from '../state.js';
 
 /* ---- satellites ---- */
@@ -407,12 +407,7 @@ export function viewSatellites(main) {
             filter = search.value;
             draw();
         });
-        const fileInput = el('input', {type: 'file', accept: '.json,application/json', hidden: true});
-        fileInput.addEventListener('change', async () => {
-            const file = fileInput.files[0];
-            if (!file) {
-                return;
-            }
+        const importList = () => pickFiles({accept: '.json,application/json'}, async ([file]) => {
             try {
                 setSatList(SAT.parseListFile(await file.text()));
                 toast(`${t('satListImported')}: ${satList.length}`);
@@ -438,10 +433,7 @@ export function viewSatellites(main) {
             draw();
         }, 'ghost');
         const exportList = button(t('satListExport'), 'download', () => {
-            const a = el('a', {href: URL.createObjectURL(new Blob([SAT.listFile(commonSats())], {type: 'application/json'})),
-                download: 'opendmr-satellites.json'});
-            a.click();
-            URL.revokeObjectURL(a.href);
+            download('opendmr-satellites.json', [SAT.listFile(commonSats())], 'application/json');
         }, 'ghost');
         const reset = satList ? button(t('satListReset'), null, () => {
             if (confirm(t('satListResetAsk'))) {
@@ -460,8 +452,7 @@ export function viewSatellites(main) {
             el('div', {class: 'sat-tools'},
                 el('span', {class: 'muted small'}, satList ? t('satListMine') : t('satListOurs')),
                 el('span', {style: 'flex:1'}),
-                newSat, button(t('satListImport'), 'open', () => fileInput.click(), 'ghost'), exportList, reset,
-                fileInput),
+                newSat, button(t('satListImport'), 'open', importList, 'ghost'), exportList, reset),
         ];
     }
 

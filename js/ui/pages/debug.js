@@ -4,8 +4,8 @@ import * as L from '../../codeplug/layout.js';
 import {t} from '../../i18n.js';
 import {icon} from '../../icons.js';
 import {VERSION} from '../../version.js';
-import {dialog, el, pageHead, progress, status, toast} from '../dom.js';
-import {app, online, render} from '../state.js';
+import {dialog, download, el, pageHead, progress, status, timeStamp, toast} from '../dom.js';
+import {app, fileStem, online, render} from '../state.js';
 
 /* ---- debug: the radio's receive log (OpenDMR src/services/rx_log.h) ---- */
 
@@ -172,12 +172,8 @@ async function rxLogExport() {
         parts.push(new Uint8Array([x.data.length & 0xFF, x.data.length >> 8]), x.data);
         bytes += x.data.length;
     }
-    const pad = (n) => String(n).padStart(2, '0');
-    const name = `${app.codeplug.general.callsign || 'radio'}-rxlog-${now.getFullYear()}${pad(now.getMonth() + 1)}` +
-        `${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}.rxlog`;
-    const a = el('a', {href: URL.createObjectURL(new Blob(parts, {type: 'application/octet-stream'})), download: name});
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const name = `${fileStem('radio')}-rxlog-${timeStamp(now)}.rxlog`;
+    download(name, parts);
     status(t('rxLogSaved').replace('{name}', name).replace('{kb}', Math.max(1, Math.round(bytes / 1024))));
     render();
 }
@@ -200,14 +196,10 @@ async function debugLogSave() {
             return;
         }
         const now = new Date();
-        const pad = (n) => String(n).padStart(2, '0');
         const firmware = app.radio ? (app.radio.git + ' ' + app.radio.build) : '?';
         const head = `OpenDMR debug log, read ${now.toISOString()}, firmware ${firmware}, CPS ${VERSION}\n`;
-        const name = `${app.codeplug.general.callsign || 'radio'}-debuglog-${now.getFullYear()}${pad(now.getMonth() + 1)}` +
-            `${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}.txt`;
-        const a = el('a', {href: URL.createObjectURL(new Blob([head, text], {type: 'text/plain'})), download: name});
-        a.click();
-        URL.revokeObjectURL(a.href);
+        const name = `${fileStem('radio')}-debuglog-${timeStamp(now)}.txt`;
+        download(name, [head, text], 'text/plain');
         status(t('debugLogSaved').replace('{name}', name));
     } catch (e) {
         console.warn('debug log', e);

@@ -2,8 +2,8 @@
 
 import * as SMS from '../../codeplug/sms.js';
 import {t} from '../../i18n.js';
-import {button, el, pageHead, toast} from '../dom.js';
-import {app, render} from '../state.js';
+import {button, download, el, pageHead, toast} from '../dom.js';
+import {app, fileStem, render} from '../state.js';
 
 /* ---- text messages ---- */
 
@@ -50,10 +50,7 @@ function smsCsv() {
                 m.text].map(q).join(','));
         }
     }
-    const blob = new Blob(['\uFEFF' + lines.join('\r\n') + '\r\n'], {type: 'text/csv'});
-    const a = el('a', {href: URL.createObjectURL(blob), download: (app.codeplug.general.callsign || 'radio') + '-sms.csv'});
-    a.click();
-    URL.revokeObjectURL(a.href);
+    download(fileStem('radio') + '-sms.csv', ['\uFEFF' + lines.join('\r\n') + '\r\n'], 'text/csv');
 }
 
 export function viewSms(main) {

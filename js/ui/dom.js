@@ -60,6 +60,36 @@ export function progress(done, total) {
     $('progressBar').style.width = (total ? (100 * done / total) : 0) + '%';
 }
 
+// A file for the user to keep: its name, the Blob parts, their type. The URL is let go a moment after: some browsers
+// read it after click() returns
+export function download(name, parts, type = 'application/octet-stream') {
+    const url = URL.createObjectURL(new Blob(parts, {type}));
+    const a = el('a', {href: url, download: name});
+    document.body.append(a);
+    a.click();
+    setTimeout(() => {
+        URL.revokeObjectURL(url);
+        a.remove();
+    }, 1000);
+}
+
+// Asks for files (folder: all the files of a folder): onFiles([File]) when some are chosen
+export function pickFiles({accept = '', multiple = false, folder = false}, onFiles) {
+    const input = el('input', folder ? {type: 'file', webkitdirectory: true} : {type: 'file', accept, multiple});
+    input.addEventListener('change', () => {
+        if (input.files.length) {
+            onFiles([...input.files]);
+        }
+    });
+    input.click();
+}
+
+// "20261128-1405": the time in a file name
+export function timeStamp(d = new Date()) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+}
+
 export function searchBox(onInput) {
     const input = el('input', {type: 'search', placeholder: t('filter')});
     input.addEventListener('input', () => onInput(input.value.trim().toLowerCase()));

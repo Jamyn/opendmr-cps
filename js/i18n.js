@@ -38,6 +38,11 @@ export function language() {
     return current.code;
 }
 
+// One of the texts {en, zh, es ...} kept with the data (the radio's menus, the themes): the language shown, else English
+export function localText(texts) {
+    return texts[current.code] ?? texts.en;
+}
+
 // [{code, name}] for the menu
 export function languages() {
     return LANGS.map(({code, name}) => ({code, name}));

@@ -13,6 +13,13 @@
   源码：拆分 `js/app.js`：每个页面一个文件，放在 `js/ui/pages/`；共用部分放在 `js/ui/`（`dom.js`：DOM 和表单工具；`state.js`：
   码表、连接、电台等共享状态，写作 `app.*`；`radio.js`：连接和读写电台；`files.js`：码表文件和 CSV）。`app.js` 只留启动和页面切换。
   页面功能不变。
+- Sources: the parts the pages repeated are shared: `download()` (the codeplug, CSV, messages, satellites, themes,
+  receive and debug logs) lets the file's URL go a moment after the click, as some browsers need; `pickFiles()`
+  for the file choosers; `localText()` for the texts kept with the radio's menus and the themes, so a new language
+  shows English there. Themes page: the built-in themes show their Spanish names.
+  源码：各页面重复的部分改成共用：`download()`（码表、CSV、短信、卫星、主题、接收日志和调试日志）在点击后稍等再释放文件的 URL，
+  有的浏览器需要这样；`pickFiles()` 用于选文件；`localText()` 用于电台菜单和主题自带的多语言文字，新加的语言在那里显示英文。
+  主题页：内置主题显示西班牙语名称。
 
 ## 0.13.1 (2026-11-28)
 
