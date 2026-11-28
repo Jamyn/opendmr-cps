@@ -19,7 +19,7 @@ LINK = '<link rel="stylesheet" href="css/app.css">'
 SCRIPT = '<script type="module" src="js/app.js"></script>'
 
 IMPORT = re.compile(r"^import\s+(\*\s+as\s+(\w+)|\{([^}]*)\})\s+from\s+'([^']+)';\s*$", re.M)
-EXPORT = re.compile(r'^export\s+(?:async\s+function\*?|function\*?|class|const|let)\s+(\w+)', re.M)
+EXPORT = re.compile(r'^export\s+(?:async\s+function\*?|function\*?|class|const|let)\s+([\w$]+)', re.M)
 
 
 LANG_DIR = ROOT / 'js' / 'lang'

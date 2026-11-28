@@ -7,6 +7,12 @@
   nothing else to change. The language button is now a menu of them; the browser's language picks the first one.
   界面语言：每种语言一个文件，放在 `js/lang/`（`en.js` 有全部文字；其他语言缺的文字显示英文）。serve.py、build.py、release.py
   自动找到这些文件：加一个文件就多一种语言，不用改别处。语言按钮改成列出这些语言的下拉菜单；首次打开按浏览器语言选择。
+- Sources: `js/app.js` split up: one file per page in `js/ui/pages/`, the shared parts in `js/ui/` (`dom.js`: the
+  DOM and form helpers; `state.js`: the codeplug, the link, the radio as `app.*`; `radio.js`: connect, read, write;
+  `files.js`: codeplug and CSV files). `app.js` keeps the start and the page switch. The page works as before.
+  源码：拆分 `js/app.js`：每个页面一个文件，放在 `js/ui/pages/`；共用部分放在 `js/ui/`（`dom.js`：DOM 和表单工具；`state.js`：
+  码表、连接、电台等共享状态，写作 `app.*`；`radio.js`：连接和读写电台；`files.js`：码表文件和 CSV）。`app.js` 只留启动和页面切换。
+  页面功能不变。
 
 ## 0.13.1 (2026-11-28)
 
