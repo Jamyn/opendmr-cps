@@ -1,5 +1,13 @@
 # Changelog / 版本记录
 
+## Unreleased
+
+- Interface languages: one file per language in `js/lang/` (`en.js` has every text; a text another language leaves
+  out shows in English). serve.py, build.py and release.py find the files there: a new file is a new language,
+  nothing else to change. The language button is now a menu of them; the browser's language picks the first one.
+  界面语言：每种语言一个文件，放在 `js/lang/`（`en.js` 有全部文字；其他语言缺的文字显示英文）。serve.py、build.py、release.py
+  自动找到这些文件：加一个文件就多一种语言，不用改别处。语言按钮改成列出这些语言的下拉菜单；首次打开按浏览器语言选择。
+
 ## 0.13.1 (2026-11-28)
 
 - Debug page: "Save the log" reads the radio's debug log (needs OpenDMR 0.10.2: the lines the firmware writes where
