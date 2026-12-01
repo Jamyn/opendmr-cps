@@ -356,7 +356,7 @@ export const LANG = {
         helpAprsIcon: 'The icon on the map: pick one from the list (94, either table). Common ones: [ person / handheld · > car · k truck · b bicycle · - house · Y yacht · $ phone',
         helpComment: 'The text sent after the position: OpenDMR DM-32. Letters, digits and signs, 24 characters at most.',
         helpBaud: 'APRS on VHF / UHF is 1200; 300 is for HF.',
-        helpBeaconFreq: 'Meant as the frequency the beacon is sent on. The firmware does not use it yet: the beacon goes out on the channel\'s frequency, so leave it empty and make a channel on the APRS frequency (144.390 North America, 144.800 Europe, 144.640 China).',
+        helpBeaconFreq: 'The frequency the beacon is sent on, in FM, whatever the channel is: the radio goes there for the beacon and comes back. Empty: an FM channel sends it on its own frequency, other channels send no FM beacon (a DMR channel sends the position over DMR when the radio\'s APRS Send via is DMR or both). In PTT mode the beacon always follows the transmission on the channel and this frequency is not used. APRS frequencies: 144.390 North America, 144.800 Europe, 144.640 China.',
         helpTransmitQsy: 'The beacon carries the channel\'s voice frequency, tone and offset (146.520MHz T100 +000), so others know where to call you.',
         helpUsePosition: 'Ticked: the fixed place below is sent; else the GPS position. Tick it when the radio has no GPS fix, with the station\'s place.',
         helpAmbiguity: 'Lowers the precision of the position sent: 0 exact, 1 about 20 m, 2 about 100 m, 3 about 200 m, 4 about 1 km, 5 about 2 km, 6 about 10 km, 7 about 20 km. 4 - 6 to keep a home address private.',
