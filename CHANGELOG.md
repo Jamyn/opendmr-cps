@@ -1,5 +1,68 @@
 # Changelog / 版本记录
 
+## 0.13.2 (2026-12-02)
+
+Goes with OpenDMR 0.10.4. 配合 OpenDMR 0.10.4。
+
+- P25 trunking on a channel (OpenDMR 0.10.4, [#42](https://github.com/va3bpf/opendmr-cps/pull/42)): the channel
+  editor's P25 section has a **P25 trunking** checkbox: the channel is a trunked system's control channel, which the
+  radio follows and never transmits on (byte 50, bit 0x01). The channel list tags such channels, Channels.csv has a
+  `P25 Trunk` column at the end, and a P25 channel's contact is called its talkgroup / contact.
+  P25 集群跟随按信道设置（OpenDMR 0.10.4）：信道编辑器的 P25 一栏有「P25集群跟随」复选框：这个信道是集群的控制信道，电台跟随它，
+  不在它上面发射（第 50 字节 0x01）。信道列表给这样的信道加标签，Channels.csv 末尾多一列 `P25 Trunk`，P25 信道的联系人改称
+  「通话组 / 联系人」。
+- Review before writing ([#42](https://github.com/va3bpf/opendmr-cps/pull/42), the idea and code from
+  [#40](https://github.com/va3bpf/opendmr-cps/pull/40), mvisions): what the codeplug refers to that is not there (a
+  channel's contact, a zone's channel, a TG list's contact) and frequencies outside the radio's bands are listed
+  before a write; **Write anyway** goes on. A channel that never transmits (Rx only, a P25 control channel) isn't
+  checked for its Tx frequency.
+  写入前检查：码表里引用了不存在的东西（信道的联系人、区域里的信道、TG 列表里的联系人）、频率不在电台频段内时，写入前列出来；
+  「仍然写入」可以继续。不发射的信道（只收、P25 控制信道）不检查发射频率。
+- Flasher update ([#38](https://github.com/va3bpf/opendmr-cps/pull/38), [OpenDMR #267](https://github.com/va3bpf/OpenDMR/issues/267)):
+  a cable that passes the speed test but damages sectors or garbles replies at that speed makes the update go on one
+  speed slower (750000, 375000, 250000, 115200) instead of stopping.
+  刷机页的更新：写频线能通过速度测试、但在那个速度下写坏扇区或弄乱回复时，更新降一档速度继续（750000、375000、250000、115200），
+  不再停下。
+- APRS page ([#39](https://github.com/va3bpf/opendmr-cps/pull/39), [OpenDMR #269](https://github.com/va3bpf/OpenDMR/issues/269)):
+  the beacon frequency's help says what the firmware does with it.
+  APRS 页：信标频率的说明改成固件实际的做法。
+- YSF channels (firmware 0.10.0 and later, opendmr_mode 0xA7): the mode in the channel and VFO editors and in CSV
+  (Channel Type `YSF`), with its DG-ID (0 - 99, column `DG-ID`). YSF has no talk group: contact and TG list are not
+  shown, and received calls are not filtered by the DG-ID. Stored as the firmware does: a digital channel with
+  byte 37 = 0xA7, the DG-ID in byte 44 and the tag 0xB0 in byte 42. Without the CPS a YSF channel read and written
+  back became a DMR channel.
+  YSF 信道（固件 0.10.0 及以后，opendmr_mode 0xA7）：信道和 VFO 编辑、CSV（Channel Type `YSF`）都可以选，并可填
+  DG-ID（0 - 99，`DG-ID` 列）。YSF 没有 talk group：不显示联系人和 TG 列表，接收也不按 DG-ID 过滤。存法和固件一致：
+  数字信道，第 37 字节 0xA7，DG-ID 在第 44 字节，第 42 字节标记 0xB0。以前 YSF 信道经 CPS 读写一次会变成 DMR 信道。
+- Interface languages: one file per language in `js/lang/` (`en.js` has every text; a text another language leaves
+  out shows in English). serve.py, build.py and release.py find the files there: a new file is a new language,
+  nothing else to change. The language button is now a menu of them; the browser's language picks the first one.
+  界面语言：每种语言一个文件，放在 `js/lang/`（`en.js` 有全部文字；其他语言缺的文字显示英文）。serve.py、build.py、release.py
+  自动找到这些文件：加一个文件就多一种语言，不用改别处。语言按钮改成列出这些语言的下拉菜单；首次打开按浏览器语言选择。
+- Sources: `js/app.js` split up: one file per page in `js/ui/pages/`, the shared parts in `js/ui/` (`dom.js`: the
+  DOM and form helpers; `state.js`: the codeplug, the link, the radio as `app.*`; `radio.js`: connect, read, write;
+  `files.js`: codeplug and CSV files). `app.js` keeps the start and the page switch. The page works as before.
+  源码：拆分 `js/app.js`：每个页面一个文件，放在 `js/ui/pages/`；共用部分放在 `js/ui/`（`dom.js`：DOM 和表单工具；`state.js`：
+  码表、连接、电台等共享状态，写作 `app.*`；`radio.js`：连接和读写电台；`files.js`：码表文件和 CSV）。`app.js` 只留启动和页面切换。
+  页面功能不变。
+- Sources: the parts the pages repeated are shared: `download()` (the codeplug, CSV, messages, satellites, themes,
+  receive and debug logs) lets the file's URL go a moment after the click, as some browsers need; `pickFiles()`
+  for the file choosers; `localText()` for the texts kept with the radio's menus and the themes, so a new language
+  shows English there. Themes page: the built-in themes show their Spanish names.
+  源码：各页面重复的部分改成共用：`download()`（码表、CSV、短信、卫星、主题、接收日志和调试日志）在点击后稍等再释放文件的 URL，
+  有的浏览器需要这样；`pickFiles()` 用于选文件；`localText()` 用于电台菜单和主题自带的多语言文字，新加的语言在那里显示英文。
+  主题页：内置主题显示西班牙语名称。
+- Русский interface ([#32](https://github.com/va3bpf/opendmr-cps/pull/32), mvisions): `js/lang/ru.js`; the texts it
+  does not have yet (the debug log) show in English. `tools/web/tests/test-i18n.mjs` checks every language file
+  against `en.js`: no unknown key, the same placeholders.
+  俄语界面（[#32](https://github.com/va3bpf/opendmr-cps/pull/32)，mvisions）：`js/lang/ru.js`；还没翻译的文字（调试日志）显示英文。
+  `tools/web/tests/test-i18n.mjs` 对照 `en.js` 检查每个语言文件：没有多余的 key，占位符一致。
+- Toolbar: two rows whenever one does not fit, measured, not from 900 px down: the width depends on the language (at
+  1080 - 1366 px Connect / Read / Write and the language menu were cut off even in English). Sidebar: a longer page
+  name takes two lines, and the sidebar scrolls when the window is low.
+  工具栏：一行放不下时就分两行（按实际宽度判断，不再固定在 900 px 以下）：需要的宽度随语言变化（1080 - 1366 px 时连英文界面的
+  连接 / 读取 / 写入和语言菜单也会被挤出去）。侧边栏：较长的页面名称分两行显示；窗口较矮时侧边栏可滚动。
+
 ## 0.13.1 (2026-11-28)
 
 - Debug page: "Save the log" reads the radio's debug log (needs OpenDMR 0.10.2: the lines the firmware writes where

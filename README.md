@@ -3,11 +3,11 @@
 [English](README.en.md) · 浏览器里的写频软件，用于运行 [OpenDMR](https://github.com/va3bpf/OpenDMR) 固件的
 **Baofeng DM-32 / DM-32UV**。
 
-当前版本 **0.13.0**（[版本记录](CHANGELOG.md)）
+当前版本 **13.11**（[版本记录](CHANGELOG.md)）
 
 ## 功能
 
-- 信道（FM / DMR / P25 / NXDN / M17 / AM / USB / LSB；P25 的 NAC，NXDN 的 RAN，M17 的 CAN）、区域、联系人、TG 列表、APRS 配置、VFO A / B、呼号和 DMR ID
+- 信道（FM / DMR / P25 / NXDN / M17 / YSF / AM / USB / LSB；P25 的 NAC，NXDN 的 RAN，M17 的 CAN，YSF 的 DG-ID）、区域、联系人、TG 列表、APRS 配置、VFO A / B、呼号和 DMR ID
 - 电台菜单里的设置（通用、电台、显示、声音、APRS），功率 50 mW – 10 W，每个信道和 VFO 各自的功率
 - APRS：符号从 94 个字符的下拉列表里选
 - 业余卫星：勾选即加入电台，轨道自动下载（AMSAT / CelesTrak）
@@ -19,7 +19,7 @@
 - 电台主题：新建自己的配色、给自带主题改色或隐藏，在电台自己的屏幕上预览（OpenDMR 0.6.0 及以后）
 - 界面语言：把 OpenDMR 压缩包里 languages 文件夹的语言（中文、西班牙文……）和需要的字库写进电台（OpenDMR 0.8.0 及以后）
 - 短信：编辑快捷短语，查看、删除、导出收件箱和发件箱（OpenDMR 0.9.0 及以后）
-- 中文 / English / Español 界面，深色模式
+- 中文 / English / Español / Русский 界面（每种语言一个文件，在 `js/lang/`），深色模式
 
 ## 刷写与备份
 
@@ -57,4 +57,4 @@
 - `py release.py`：生成发行用的 `opendmr-cps.html`（代码合成一个文件，压缩到最小）。改完源码后运行。
   需要先安装：`py -m pip install rjsmin rcssmin minify-html zopfli`
 - `py build.py`：生成可读的 `opendmr-cps-debug.html`，用于调试从磁盘直接打开的情况
-- 测试（不用电台，Node 18+）：`node tools/web/tests/test-updater.mjs`、`test-bootloader.mjs`、`test-screen.mjs`
+- 测试（不用电台，Node 18+）：`node tools/web/tests/test-updater.mjs`、`test-bootloader.mjs`、`test-screen.mjs`、`test-i18n.mjs`、`test-ysf.mjs`
