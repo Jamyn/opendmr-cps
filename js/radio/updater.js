@@ -395,11 +395,17 @@ export class Updater {
             }
             progress?.(n + 1, sectors.length, written);
         }
-        // checked once more before the restart; a sector spoilt on the way is written again
+        // checked once more before the restart; a sector spoilt on the way is written again. A reply garbled on the way
+        // (a CH340 at a fast speed) looks like a sector that differs: such a sector is asked again, and two replies that
+        // don't agree are the link's fault (a step down), not the sector's
         const different = () => this.slower(async () => {
             const found = [];
             for (const [address, data] of sectors) {
-                if ((await this.sectorCrc(address)) !== crc32(data)) {
+                const crc = await this.sectorCrc(address);
+                if (crc !== crc32(data)) {
+                    if ((await this.sectorCrc(address)) !== crc) {
+                        throw new LinkError(`the CRC replies for 0x${address.toString(16)} differ`);
+                    }
                     found.push([address, data]);
                 }
             }
