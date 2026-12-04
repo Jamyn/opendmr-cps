@@ -15,7 +15,7 @@
 
 import {MODES, POWER_LEVELS, STEPS_HZ, P25_NAC_DEFAULT, NXDN_RAN_DEFAULT, NXDN_RAN_MAX, M17_CAN_MAX, YSF_DGID_MAX,
     TA_TX, CALL_TYPES, APRS_CONFIGS_MAX, newAprsConfig,
-    toneFromCodeplug, toneToCodeplug, frequencyValid} from './codeplug.js';
+    toneFromCodeplug, toneToCodeplug, frequencyValid, DCS} from './codeplug.js';
 import * as L from './layout.js';
 import * as gb from '../gb2312.js';
 
@@ -258,7 +258,8 @@ function coordinate(text, max) {
     return v === 0 ? null : v;
 }
 
-function tone(text) {
+// A DCS code the radio can't send (dcs_word() in trx_fd68xx.c has only its 83) is not set: none, and warn() told
+function tone(text, warn) {
     let t = text.toUpperCase().replace(/\s|HZ$/g, '').replace(',', '.');
     if (t === '' || t === 'NONE' || t === 'OFF') {
         return '';
@@ -266,11 +267,17 @@ function tone(text) {
     if (/^D[0-7]{3}$/.test(t)) {
         t += 'N';
     }
+    let v;
     try {
-        return toneFromCodeplug(toneToCodeplug(t));
+        v = toneToCodeplug(t);
     } catch (e) {
         return fail(`"${text}" is not a tone (None, 88.5, D023N, D023I)`);
     }
+    if ((v & 0x8000) && !DCS.includes(v & 0x0FFF)) {
+        warn(`"${text}" is not one of the radio's 83 DCS codes: none set`);
+        return '';
+    }
+    return toneFromCodeplug(v);
 }
 
 function power(text) {
@@ -613,8 +620,8 @@ export function importCsv(cp, files, {replace = false, newChannel}) {
             };
             ch.taTx1 = ta(r.cell('TS1_TA_Tx', 'TS1_TA_Tx ID'));
             ch.taTx2 = ta(r.cell('TS2_TA_Tx ID', 'TS2_TA_Tx'));
-            ch.rxTone = tone(r.cell('RX Tone'));
-            ch.txTone = tone(r.cell('TX Tone'));
+            ch.rxTone = tone(r.cell('RX Tone'), (w) => ctx.warn(`RX Tone ${w}`));
+            ch.txTone = tone(r.cell('TX Tone'), (w) => ctx.warn(`TX Tone ${w}`));
             ch.squelch = squelch(r.cell('Squelch'));
             ch.power = power(r.cell('Power'));
             ch.rxOnly = bool(r.cell('Rx Only'));
