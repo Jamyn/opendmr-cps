@@ -10,7 +10,7 @@ import {t} from '../i18n.js';
 import {radioBaud, RadioLink, SPEED_MAX, SPEED_MIN, SPEED_SETTING_KEY} from '../radio/link.js';
 import {$, dialog, el, progress, status, toast} from './dom.js';
 import {fetchTles, loadTleCatalog, refreshOrbits, satAgeDays} from './pages/satellites.js';
-import {app, online, render, setConnected, showRadio} from './state.js';
+import {app, beginTransfer, endTransfer, online, render, setConnected, showRadio} from './state.js';
 
 /* ---- the radio ---- */
 
@@ -171,8 +171,11 @@ async function radioNow() {
 }
 
 export async function readRadio() {
-    status(t('reading'));
+    if (!online() || !beginTransfer()) {
+        return;
+    }
     try {
+        status(t('reading'));
         await app.link.saveSettings();
         await fixedSpeedUp();
         const img = await readImage(); // packed: about a second, no speed change needed
@@ -194,6 +197,7 @@ export async function readRadio() {
     } finally {
         progress(0, 0);
         await speedBack();
+        endTransfer();
     }
 }
 
@@ -210,6 +214,9 @@ async function speedBack() {
 
 // The radio's regions as they are, our ranges replaced, the sectors that differ written; then the radio restarts
 export async function writeRadio() {
+    if (!online() || !beginTransfer()) {
+        return;
+    }
     try {
         const report = validateCodeplug(app.codeplug); // what isn't there, frequencies the radio can't use: reviewed
         if (report.errors.length || report.warnings.length) {
@@ -325,6 +332,7 @@ export async function writeRadio() {
         await speedBack();
     } finally {
         progress(0, 0);
+        endTransfer();
     }
 }
 
