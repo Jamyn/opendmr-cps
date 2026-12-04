@@ -526,12 +526,10 @@ export function importCsv(cp, files, {replace = false, newChannel}) {
         rxGroups.find((g) => g.name.toLowerCase() === name.toLowerCase())?.number ?? 0;
     const aprsIndex = (name) => aprsConfigs.find((c) => c.name.toLowerCase() === name.toLowerCase())?.index ?? 0;
 
-    // channels and VFOs kept: their references follow the names
-    const kept = (ch) => ({...ch, contact: keptContact(ch.contact),
+    // channels
+    let channels = cp.channels.map((ch) => ({...ch, contact: keptContact(ch.contact),
         rxGroup: (replace && tables.tgLists) ? groupNumber(oldGroupName.get(ch.rxGroup) ?? '') : ch.rxGroup,
-        aprs: (replace && tables.aprs) ? aprsIndex(oldAprsName.get(ch.aprs) ?? '') : ch.aprs});
-    const vfos = cp.vfos.map(kept);
-    let channels = cp.channels.map(kept);
+        aprs: (replace && tables.aprs) ? aprsIndex(oldAprsName.get(ch.aprs) ?? '') : ch.aprs}));
     let imported = [];
     if (tables.channels) {
         const rows = tables.channels.rows;
@@ -713,7 +711,6 @@ export function importCsv(cp, files, {replace = false, newChannel}) {
         return report;
     }
     cp.channels = channels;
-    cp.vfos = vfos;
     cp.zones = zones;
     cp.contacts = contacts.sort((a, b) => a.index - b.index);
     cp.rxGroups = rxGroups.sort((a, b) => a.number - b.number);

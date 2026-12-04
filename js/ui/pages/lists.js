@@ -170,7 +170,7 @@ export function viewRxGroups(main) {
         },
         remove: (g) => {
             app.codeplug.rxGroups = app.codeplug.rxGroups.filter((x) => x !== g);
-            for (const ch of [...app.codeplug.channels, ...app.codeplug.vfos]) {
+            for (const ch of app.codeplug.channels) {
                 if (ch.rxGroup === g.number) {
                     ch.rxGroup = 0;
                 }
