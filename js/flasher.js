@@ -33,11 +33,10 @@ function stamp() {
 
 const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
 
-// deps: {el, pageHead, toast, status, progress, getLink, getRadio, linkBusy, giveBack, rerender}; linkBusy(): a
-// codeplug read or write of the page's runs on the link; giveBack(): the port back to the page's link after a step
-// (and what answers on it read again)
+// deps: {el, pageHead, toast, status, progress, getLink, getRadio, giveBack, rerender}; giveBack(): the port back to
+// the page's link after a step (and what answers on it read again)
 export function createFlasher(deps) {
-    const {el, pageHead, toast, status, progress, getLink, getRadio, linkBusy, giveBack, rerender} = deps;
+    const {el, pageHead, toast, status, progress, getLink, getRadio, giveBack, rerender} = deps;
     const state = {
         busy: false,
         task: null,          // the task chosen; null: from the radio (OpenDMR answering: update, else install)
@@ -179,7 +178,7 @@ export function createFlasher(deps) {
     // The page's connected port (the toolbar's "Connect": one port for the whole page), lent to a step: the link's
     // reader stopped, the port given back when the step ends (and the page drawn again with what answers then)
     function withPort(action, task = null) {
-        if (state.busy || linkBusy()) {
+        if (state.busy) {
             toast(t('flBusy'));
             return;
         }
